@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+  9:16 CINEMATIC SCROLL-SCRUBBED WEDDING INVITATION — index.html
+  ============================================================================
+  HOW THIS PAGE WORKS (HIGH-LEVEL OVERVIEW):
+  1. The video frames live inside a FIXED 9:16 stage (.cinematic-viewport) that
+     never scrolls away while you scrub.
+  2. An invisible tall spacer (.scroll-driver, default 1300vh) creates the
+     vertical scroll track. Scrolling through it maps 0% -> 100% to frame
+     0 -> 639 of the extracted video sequence.
+  3. Scroll-synced 3D typography overlays are injected dynamically into
+     #typographyLayer from the SCENES array in script.js.
+  4. Once you reach the end of .scroll-driver, the final video frame stays
+     paused underneath while .post-cinema (Venue, Family, Schedule, RSVP)
+     glides smoothly upward over a deep burgundy gradient bridge.
+
+  QUICK EDIT GUIDE (WHAT TO CHANGE WHERE):
+  - Couple names / date / venue / WhatsApp / audio file -> Edit here AND in
+    script.js (CONFIG & SCENES).
+  - Frame count, scrub smoothness, scroll distance -> Edit CONFIG in script.js.
+  - Scene text timing, placement, and 3D motion -> Edit SCENES in script.js.
+  - Colors, fonts, sizes, and safe-area spacing -> Edit :root in styles.css.
+  ============================================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- viewport-fit=cover lets the 9:16 stage fill edge-to-edge on iOS notched phones -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+  <!-- EDITABLE: Browser tab title, social preview description, and mobile browser bar color -->
+  <title>Aarav &amp; Meera — Wedding Invitation</title>
+  <meta name="description" content="Together with their families, Aarav &amp; Meera invite you to celebrate their wedding on 14 February 2027 in Vadodara, Gujarat.">
+  <meta name="theme-color" content="#29080F">
+
+  <!-- Two luxury font families only: Prata (titles, classic &) + Plus Jakarta Sans (details) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=Prata&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<!--
+  body starts with class="is-locked" so the guest cannot scroll past the Entry Screen
+  before tapping "Tap to Open". Removing "is-locked" in script.js unlocks scrolling
+  and sharpens the first temple frame.
+-->
+<body class="is-locked">
+
+  <!--
+    BACKGROUND AUDIO:
+    - preload="none" prevents downloading audio until the guest taps "Tap to Open".
+    - Replace the src path below if you swap the MP3 file (also update CONFIG.AUDIO_PATH in script.js).
+  -->
+  <audio id="bgAudio" loop preload="none" aria-hidden="true">
+    <source src="audio/ikoliks_aj-indian-india-hindi-song-music-3922142.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- ========================================================================
+       FIXED 9:16 CINEMATIC STAGE
+       Stays pinned to the viewport. Everything inside is pointer-events: none
+       except interactive buttons (.entry-open-btn, .music-toggle).
+       ======================================================================== -->
+  <div class="cinematic-viewport" id="cinematicViewport" aria-hidden="false">
+
+    <!--
+      DESKTOP MIRROR BACKDROP:
+      A tiny 48x85px secondary canvas scaled up & blurred with CSS on screens > 480px.
+      Automatically disabled on mobile, low-CPU devices, or prefers-reduced-motion.
+    -->
+    <canvas id="backdropCanvas" class="desktop-backdrop" width="48" height="85" aria-hidden="true"></canvas>
+    <div class="desktop-backdrop-tint" id="desktopTint" aria-hidden="true"></div>
+
+    <!-- Centered 9:16 Stage (max-width: 480px on desktop, 100% width on mobile) -->
+    <div class="stage-frame" id="stageFrame">
+
+      <!-- Main Video Frame Canvas (drawn with object-fit: cover math in script.js) -->
+      <canvas id="frameCanvas" class="stage-canvas"></canvas>
+
+      <!--
+        LOCALIZED CONTRAST SCRIMS:
+        - entryScrim: subtle darkening only while the Entry Screen is open.
+        - topScrim / midScrim / bottomScrim: transparent (opacity: 0) by default!
+          script.js fades in ONLY the scrim needed for the currently active scene
+          (configured via scene.scrim = 'top' | 'mid' | 'bottom' | 'none').
+      -->
+      <div class="stage-scrim stage-scrim--entry" id="entryScrim" aria-hidden="true"></div>
+      <div class="stage-scrim stage-scrim--top" id="topScrim" aria-hidden="true"></div>
+      <div class="stage-scrim stage-scrim--mid" id="midScrim" aria-hidden="true"></div>
+      <div class="stage-scrim stage-scrim--bottom" id="bottomScrim" aria-hidden="true"></div>
+
+      <!--
+        MINIMAL ENTRY SCREEN:
+        Displayed over blurred frame_0001.webp.
+        NOTE: Keep #entryDate empty in HTML — script.js splits "14 February 2027"
+        into individual character spans so they stagger cleanly on load.
+        To change the entry date text, edit `entryDateText` in script.js.
+      -->
+      <div class="entry-overlay" id="entryOverlay" role="dialog" aria-modal="true" aria-labelledby="entryCoupleTitle">
+        <div class="entry-perspective">
+          <div class="entry-depth-group" id="entryDepthGroup">
+            <div class="entry-mask">
+              <p class="entry-intro" id="entryIntro">Together with their families</p>
+            </div>
+
+            <!-- EDITABLE: Groom & Bride first names -->
+            <h1 class="entry-names" id="entryCoupleTitle">
+              <span class="entry-name entry-name--groom" id="entryGroom">Aarav</span>
+              <span class="entry-amp" id="entryAmp" aria-hidden="true">&amp;</span>
+              <span class="entry-name entry-name--bride" id="entryBride">Meera</span>
+            </h1>
+
+            <!-- Populated character-by-character by script.js -->
+            <p class="entry-date" id="entryDate" aria-label="14 February 2027"></p>
+
+            <div class="entry-action-wrap">
+              <!-- Starts disabled until initial frames (or LOADER_TIMEOUT) finish -->
+              <button type="button" class="entry-open-btn" id="openInviteBtn" disabled>
+                <span id="openBtnLabel">Loading&hellip;</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!--
+        SCROLL-SYNCHRONIZED 3D TYPOGRAPHY LAYER:
+        script.js builds one .scene-anchor block per entry in SCENES inside here
+        and updates their 3D transforms & opacity based on the ACTUAL displayed frame.
+      -->
+      <div class="typography-layer" id="typographyLayer" aria-live="polite"></div>
+
+      <!-- Minimal Scroll Hint: fades in after Tap to Open, hides permanently once scrollY > 24px -->
+      <div class="scroll-hint" id="scrollHint" aria-hidden="true">
+        <span class="scroll-hint-text">Scroll gently</span>
+        <svg class="scroll-hint-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M3.5 6L8 10.5L12.5 6" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!--
+    SAFE-AREA FIXED CONTROLS LAYER (.stage-hud):
+    Sits at z-index: 40 (above both .cinematic-viewport [10] and .post-cinema [20])
+    so the music mute/unmute toggle stays reachable even while filling out the RSVP.
+  -->
+  <div class="stage-hud" aria-hidden="false">
+    <button
+      type="button"
+      class="music-toggle"
+      id="musicToggle"
+      aria-label="Mute background music"
+      aria-pressed="false"
+      hidden
+    >
+      <!-- Sound On Icon -->
+      <svg class="music-icon music-icon--on" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M11 5L6 9H2V15H6L11 19V5Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M15.54 8.46C16.4774 9.39764 17.004 10.6692 17.004 11.995C17.004 13.3208 16.4774 14.5924 15.54 15.53" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M18.36 5.64C20.0472 7.32775 20.995 9.61649 20.995 12.003C20.995 14.3895 20.0472 16.6783 18.36 18.366" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <!-- Muted Icon -->
+      <svg class="music-icon music-icon--off" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M11 5L6 9H2V15H6L11 19V5Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M22 9L16 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M16 9L22 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <!--
+    INVISIBLE SCROLL DRIVER:
+    Its height is controlled by CONFIG.SCROLL_HEIGHT_VH in script.js (default 1300vh).
+    IMPORTANT: script.js measures ONLY this element to calculate video progress (0..1),
+    so adding or editing content in .post-cinema below NEVER shifts video frame timing!
+  -->
+  <div class="scroll-driver" id="scrollDriver" aria-hidden="true"></div>
+
+  <!-- ========================================================================
+       POST-CINEMA DOCUMENT SECTION (Venue, Family, Schedule, RSVP, Footer)
+       ======================================================================== -->
+  <main class="post-cinema" id="postCinema">
+    <!-- Transparent-to-burgundy gradient bridge that glides smoothly over the paused final frame -->
+    <div class="burgundy-bridge" aria-hidden="true"></div>
+
+    <div class="editorial-shell">
+
+      <!-- VENUE SECTION (EDITABLE: name, city, and CONFIG.VENUE_MAPS_URL in script.js) -->
+      <section class="editorial-section" aria-labelledby="venueHeading">
+        <p class="section-eyebrow">The Venue</p>
+        <h2 class="section-heading" id="venueHeading">The Royal Heritage Palace</h2>
+        <p class="venue-location">Vadodara, Gujarat</p>
+        <a
+          class="editorial-btn editorial-btn--ghost"
+          id="directionsBtn"
+          href="https://maps.google.com/?q=The+Royal+Heritage+Palace+Vadodara+Gujarat"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Get Directions
+        </a>
+      </section>
+
+      <!-- FAMILY INFORMATION (EDITABLE: couple full names and parents' names) -->
+      <section class="editorial-section" aria-labelledby="familyHeading">
+        <p class="section-eyebrow" id="familyHeading">With Blessings Of</p>
+        <div class="family-grid">
+          <div class="family-entry">
+            <h3 class="family-couple-name">Aarav Sharma</h3>
+            <p class="family-parents">Son of Rajesh &amp; Sunita Sharma</p>
+          </div>
+          <div class="family-entry">
+            <h3 class="family-couple-name">Meera Patel</h3>
+            <p class="family-parents">Daughter of Sanjay &amp; Nita Patel</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXPANDABLE EVENT SCHEDULE (Accessible accordion so guests can check times without scrubbing) -->
+      <section class="editorial-section" aria-labelledby="scheduleHeading">
+        <button
+          type="button"
+          class="schedule-toggle"
+          id="scheduleToggle"
+          aria-expanded="false"
+          aria-controls="schedulePanel"
+        >
+          <span id="scheduleHeading">Event Schedule</span>
+          <svg class="schedule-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <div class="schedule-panel" id="schedulePanel" hidden>
+          <!-- EDITABLE: Event names, dates, times, and venues -->
+          <ul class="schedule-list">
+            <li class="schedule-item">
+              <span class="schedule-name">Haldi</span>
+              <span class="schedule-meta">12 February &middot; 10:00 AM &middot; The Royal Courtyard</span>
+            </li>
+            <li class="schedule-item">
+              <span class="schedule-name">Mehndi</span>
+              <span class="schedule-meta">12 February &middot; 4:00 PM &middot; The Royal Garden</span>
+            </li>
+            <li class="schedule-item">
+              <span class="schedule-name">Sangeet</span>
+              <span class="schedule-meta">13 February &middot; 7:00 PM &middot; The Grand Ballroom</span>
+            </li>
+            <li class="schedule-item">
+              <span class="schedule-name">The Wedding</span>
+              <span class="schedule-meta">14 February &middot; 11:00 AM &middot; The Royal Mandap</span>
+            </li>
+            <li class="schedule-item">
+              <span class="schedule-name">Reception</span>
+              <span class="schedule-meta">14 February &middot; 7:00 PM &middot; The Grand Palace Ballroom</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!--
+        WHATSAPP RSVP FORM:
+        Client-side validation runs in script.js before opening wa.me/<WHATSAPP_NUMBER>.
+        Update CONFIG.WHATSAPP_NUMBER in script.js with your country code + phone number.
+      -->
+      <section class="editorial-section" aria-labelledby="rsvpHeading">
+        <p class="section-eyebrow">RSVP</p>
+        <h2 class="section-heading" id="rsvpHeading">Kindly Respond</h2>
+
+        <form class="rsvp-form" id="rsvpForm" novalidate>
+          <div class="form-field">
+            <label class="form-label" for="guestName">Full Name</label>
+            <input
+              class="form-input"
+              type="text"
+              id="guestName"
+              name="guestName"
+              autocomplete="name"
+              placeholder="Your full name"
+              required
+            >
+            <p class="field-error" id="guestNameError" role="alert" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="guestPhone">Mobile Number</label>
+            <input
+              class="form-input"
+              type="tel"
+              id="guestPhone"
+              name="guestPhone"
+              autocomplete="tel"
+              inputmode="tel"
+              placeholder="+91 98765 43210"
+              required
+            >
+            <p class="field-error" id="guestPhoneError" role="alert" hidden></p>
+          </div>
+
+          <fieldset class="form-field form-fieldset">
+            <legend class="form-label">Attendance Status</legend>
+            <div class="radio-row">
+              <label class="choice-pill">
+                <input type="radio" name="attendance" value="Attending" checked>
+                <span>Joyfully Accepts</span>
+              </label>
+              <label class="choice-pill">
+                <input type="radio" name="attendance" value="Declining">
+                <span>Regretfully Declines</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="form-field" id="guestsCountField">
+            <label class="form-label" for="guestCount">Number of Guests</label>
+            <select class="form-input form-select" id="guestCount" name="guestCount">
+              <option value="1">1 Guest</option>
+              <option value="2" selected>2 Guests</option>
+              <option value="3">3 Guests</option>
+              <option value="4">4 Guests</option>
+              <option value="5">5 Guests</option>
+              <option value="6">6 Guests</option>
+            </select>
+          </div>
+
+          <fieldset class="form-field form-fieldset" id="eventsFieldset">
+            <legend class="form-label">Selected Events</legend>
+            <div class="events-grid">
+              <label class="choice-pill">
+                <input type="checkbox" name="events" value="Haldi" checked>
+                <span>Haldi</span>
+              </label>
+              <label class="choice-pill">
+                <input type="checkbox" name="events" value="Mehndi" checked>
+                <span>Mehndi</span>
+              </label>
+              <label class="choice-pill">
+                <input type="checkbox" name="events" value="Sangeet" checked>
+                <span>Sangeet</span>
+              </label>
+              <label class="choice-pill">
+                <input type="checkbox" name="events" value="The Wedding" checked>
+                <span>The Wedding</span>
+              </label>
+              <label class="choice-pill">
+                <input type="checkbox" name="events" value="Reception" checked>
+                <span>Reception</span>
+              </label>
+            </div>
+            <p class="field-error" id="eventsError" role="alert" hidden></p>
+          </fieldset>
+
+          <div class="form-field">
+            <label class="form-label" for="guestMessage">Optional Message</label>
+            <textarea
+              class="form-input form-textarea"
+              id="guestMessage"
+              name="guestMessage"
+              rows="3"
+              placeholder="Wishes, dietary notes, or arrival details"
+            ></textarea>
+          </div>
+
+          <button type="submit" class="editorial-btn editorial-btn--primary" id="rsvpSubmitBtn">
+            Confirm via WhatsApp
+          </button>
+
+          <p class="form-status" id="rsvpStatus" role="status" aria-live="polite" hidden></p>
+        </form>
+      </section>
+
+      <!-- MINIMAL FOOTER -->
+      <footer class="editorial-footer">
+        <p class="footer-note">With Love</p>
+        <p class="footer-names">Aarav &amp; Meera</p>
+        <button type="button" class="back-to-top" id="backToTopBtn">Back to Top</button>
+        <p class="footer-credit">Designed by <a href="https://invitebox.in/" target="_blank" rel="noreferrer" style="color: inherit; text-decoration: underline;"> Invite&nbsp;Box</a></p>
+      </footer>
+    </div>
+  </main>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
