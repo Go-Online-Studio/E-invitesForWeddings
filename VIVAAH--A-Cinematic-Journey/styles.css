@@ -219,6 +219,10 @@ body.is-locked .stage-scrim--entry {
   transition: opacity 720ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
 }
 
+.entry-overlay.is-interactive {
+  cursor: pointer;
+}
+
 .entry-overlay.is-dismissed {
   opacity: 0;
   visibility: hidden;
@@ -1263,7 +1267,8 @@ body.is-locked .stage-scrim--entry {
   }
 
   .walkthrough-dot,
-  .scroll-hint-chevron {
+  .scroll-hint-chevron,
+  .orientation-icon {
     animation: none !important;
   }
 
@@ -1281,5 +1286,76 @@ body.is-locked .stage-scrim--entry {
     transform: none !important;
     filter: none !important;
     transition-delay: 0ms !important;
+  }
+}
+
+/* ==========================================================================
+   PORTRAIT-ONLY ORIENTATION WARNING (MOBILE / TABLET LANDSCAPE)
+   ========================================================================== */
+
+.orientation-warning {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: radial-gradient(circle at center, var(--burgundy-soft) 0%, var(--burgundy) 75%);
+  color: var(--ivory);
+  padding: 24px;
+  text-align: center;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.orientation-card {
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 28px 24px;
+  border-radius: 18px;
+  background: rgba(41, 8, 15, 0.78);
+  border: 1px solid rgba(231, 191, 133, 0.42);
+  box-shadow: 0 20px 48px rgba(10, 2, 4, 0.6);
+}
+
+.orientation-icon {
+  color: var(--gold);
+  animation: rotateToPortrait 2.2s ease-in-out infinite;
+}
+
+.orientation-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: var(--gold);
+  letter-spacing: 0.02em;
+}
+
+.orientation-desc {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ivory);
+  opacity: 0.9;
+}
+
+@keyframes rotateToPortrait {
+  0%, 15% {
+    transform: rotate(90deg);
+  }
+  55%, 85% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(90deg);
+  }
+}
+
+@media (orientation: landscape) and (hover: none) and (pointer: coarse),
+       (orientation: landscape) and (max-height: 500px) {
+  .orientation-warning {
+    display: flex;
   }
 }

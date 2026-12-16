@@ -1148,6 +1148,11 @@
   }
 
   openInviteBtn.addEventListener('click', handleOpenInvitation);
+  entryOverlay.addEventListener('click', () => {
+    if (!openInviteBtn.disabled) {
+      handleOpenInvitation();
+    }
+  });
 
   /* ========================================================================
      8. ACCESSIBLE SCHEDULE ACCORDION, RSVP & FOOTER CONTROLS
@@ -1333,6 +1338,7 @@
     // Enable Tap to Open once initial batch / timeout settles
     openInviteBtn.disabled = false;
     openBtnLabel.textContent = 'Tap to Open';
+    entryOverlay.classList.add('is-interactive');
   }
 
   init();

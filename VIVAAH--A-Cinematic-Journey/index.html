@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=Prata&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=1.0.1">
+  <link rel="stylesheet" href="styles.css?v=1.0.2">
 </head>
 
 <!--
@@ -398,6 +398,20 @@
     </div>
   </main>
 
-  <script src="script.js?v=1.0.1" defer></script>
+  <!-- Portrait-Only Orientation Warning (shown on mobile/touch devices in landscape) -->
+  <div class="orientation-warning" id="orientationWarning" role="alert" aria-live="assertive">
+    <div class="orientation-card">
+      <div class="orientation-icon" aria-hidden="true">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none">
+          <rect x="6" y="2.5" width="12" height="19" rx="2.5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M10.5 18.5H13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h2 class="orientation-title">Portrait View Only</h2>
+      <p class="orientation-desc">Please rotate your device vertically to experience the invitation.</p>
+    </div>
+  </div>
+
+  <script src="script.js?v=1.0.2" defer></script>
 </body>
 </html>
