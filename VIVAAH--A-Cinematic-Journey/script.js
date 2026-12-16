@@ -883,6 +883,7 @@
   const openInviteBtn = document.getElementById('openInviteBtn');
   const openBtnLabel = document.getElementById('openBtnLabel');
   const scrollHint = document.getElementById('scrollHint');
+  const scrollWalkthrough = document.getElementById('scrollWalkthrough');
 
   const bgAudio = document.getElementById('bgAudio');
   const musicToggle = document.getElementById('musicToggle');
@@ -1026,6 +1027,10 @@
       scrollHintDismissed = true;
       scrollHint.classList.remove('is-visible');
       scrollHint.classList.add('is-hidden');
+      if (scrollWalkthrough) {
+        scrollWalkthrough.classList.remove('is-visible');
+        scrollWalkthrough.classList.add('is-hidden');
+      }
     }
 
     return clamp(currentY / maxScroll, 0, 1);
@@ -1131,6 +1136,9 @@
       entryOverlay.setAttribute('aria-hidden', 'true');
       if (!scrollHintDismissed && (window.scrollY || 0) <= 24) {
         scrollHint.classList.add('is-visible');
+        if (scrollWalkthrough) {
+          scrollWalkthrough.classList.add('is-visible');
+        }
       }
       frameEngine.startBackgroundStreaming();
       onScroll();

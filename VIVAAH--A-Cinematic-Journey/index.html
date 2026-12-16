@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=Prata&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=1.0.1">
 </head>
 
 <!--
@@ -132,12 +132,28 @@
       -->
       <div class="typography-layer" id="typographyLayer" aria-live="polite"></div>
 
-      <!-- Minimal Scroll Hint: fades in after Tap to Open, hides permanently once scrollY > 24px -->
+      <!-- Scroll Walkthrough Hint: attention-catching gesture guide after Tap to Open -->
+      <div class="scroll-walkthrough" id="scrollWalkthrough" aria-hidden="true">
+        <div class="walkthrough-track">
+          <span class="walkthrough-dot"></span>
+        </div>
+        <div class="walkthrough-copy">
+          <span class="walkthrough-title">Scroll to Walk Through</span>
+          <span class="walkthrough-sub">Swipe up or scroll down gently</span>
+        </div>
+      </div>
+
+      <!-- High-Contrast Scroll Hint: fades in after Tap to Open, hides permanently once scrollY > 24px -->
       <div class="scroll-hint" id="scrollHint" aria-hidden="true">
         <span class="scroll-hint-text">Scroll gently</span>
-        <svg class="scroll-hint-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M3.5 6L8 10.5L12.5 6" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+        <div class="scroll-hint-chevrons">
+          <svg class="scroll-hint-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3.5 5.5L8 10L12.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <svg class="scroll-hint-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3.5 5.5L8 10L12.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
       </div>
     </div>
   </div>
@@ -382,6 +398,6 @@
     </div>
   </main>
 
-  <script src="script.js" defer></script>
+  <script src="script.js?v=1.0.1" defer></script>
 </body>
 </html>
